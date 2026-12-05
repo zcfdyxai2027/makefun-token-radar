@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token Radar 01 — Pre-Token Launch Terminal</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app">
+    <header class="masthead">
+      <div class="masthead-title">
+        <div class="masthead-kicker">DEFILLAMA SNAPSHOT · OFFLINE · NO ADVICE</div>
+        <h1>Token Radar <span class="serial">01</span></h1>
+        <p class="subtitle">Pre-token launch intelligence, priced with an empirical-Bayes TVL multiple and a field-derived fundamentals waterfall.</p>
+      </div>
+      <div class="masthead-meta">
+        <span class="chip">as of <b id="metaAsOf">—</b></span>
+        <span class="chip">source <b id="metaSource">DefiLlama</b></span>
+        <button id="auditBtn" class="btn" type="button">Exclusion audit</button>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis" aria-label="Key figures">
+      <div class="kpi">
+        <div class="kpi-label">Total Implied Launch Value</div>
+        <div class="kpi-value" id="kpiValue">—</div>
+        <div class="kpi-note">sum of mid implied value across all 160 ranked rows</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Watchlist Coverage</div>
+        <div class="kpi-value">40 <span class="kpi-denom">/ 40</span> <span class="kpi-pct">· 100%</span></div>
+        <div class="kpi-note">every watchlist slug is ranked, Track = Watchlist</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Early Discovery</div>
+        <div class="kpi-value" id="kpiEarly">120</div>
+        <div class="kpi-note">top 120 valid un-tokenized protocols by implied value</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Traded Comps Calibrated</div>
+        <div class="kpi-value">128 <span class="kpi-denom">protocols</span></div>
+        <div class="kpi-note">mcap &gt; 0 and tvl &gt; 0 samples that set the multiples</div>
+      </div>
+    </section>
+
+    <section class="controls" id="controls" aria-label="Filters and sort">
+      <input id="search" class="ctl" type="search" placeholder="Search name or slug" autocomplete="off">
+      <label class="ctl-label">Track
+        <select id="trackSel" class="ctl">
+          <option value="">All tracks</option>
+          <option value="Watchlist">Watchlist</option>
+          <option value="Early Discovery">Early Discovery</option>
+        </select>
+      </label>
+      <label class="ctl-label">Tier
+        <select id="tierSel" class="ctl">
+          <option value="">All tiers</option>
+          <option value="S">S</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+        </select>
+      </label>
+      <label class="ctl-label">Category
+        <select id="categorySel" class="ctl"><option value="">All categories</option></select>
+      </label>
+      <label class="ctl-label">Chain
+        <select id="chainSel" class="ctl"><option value="">All chains</option></select>
+      </label>
+      <label class="ctl-label">7d Momentum
+        <select id="momentumSel" class="ctl">
+          <option value="">Any momentum</option>
+          <option value="positive">Positive (&gt;0%)</option>
+          <option value="negative">Negative (&lt;0%)</option>
+          <option value="flat">Flat (0%)</option>
+        </select>
+      </label>
+      <label class="ctl-label">Sort
+        <select id="sortSel" class="ctl">
+          <option value="rank">Implied value (rank)</option>
+          <option value="tvl">TVL</option>
+          <option value="momentum">7d momentum</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+      <button id="resetBtn" class="btn" type="button">Reset</button>
+    </section>
+
+    <section class="legend" aria-label="Legend">
+      <div class="legend-item"><span class="badge tier-S">S</span> implied ≥ $150M, or TVL ≥ $200M with positive 7d</div>
+      <div class="legend-item"><span class="badge tier-A">A</span> implied ≥ $35M, or on the watchlist</div>
+      <div class="legend-item"><span class="badge tier-B">B</span> everything else</div>
+      <div class="legend-item"><span class="badge track-Watchlist">Watchlist</span> curated 40-slug coverage</div>
+      <div class="legend-item"><span class="badge track-EarlyDiscovery">Early Discovery</span> top 120 un-tokenized</div>
+      <div class="legend-item legend-bar"><svg width="52" height="13" viewBox="0 0 52 13" aria-hidden="true"><rect x="0" y="1" width="52" height="11" rx="3" fill="#EFE9DC"></rect><rect x="8" y="1" width="40" height="11" rx="3" fill="#A9C3C9"></rect><rect x="30" y="0" width="2" height="13" fill="#14191F"></rect></svg> low → high, tick = mid</div>
+    </section>
+
+    <p class="result-count" id="resultCount">Showing 160 of 160 ranked rows.</p>
+
+    <main class="table-wrap" id="tableWrap">
+      <table class="leaderboard" id="leaderboard">
+        <thead>
+          <tr>
+            <th class="col-rank">Rank</th>
+            <th class="col-protocol">Protocol</th>
+            <th class="col-category">Category</th>
+            <th class="col-chain">Primary chain</th>
+            <th class="col-tvl num">TVL</th>
+            <th class="col-momentum num">7d</th>
+            <th class="col-value num">Implied value</th>
+            <th class="col-tier">Tier</th>
+            <th class="col-track">Track</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>No rows match the current filters.</div>
+    </main>
+
+    <footer class="foot">
+      <h3 class="foot-title">Methodology</h3>
+      <p>For every traded comparable (mcap &gt; 0, tvl &gt; 0) the model computes the multiple M = mcap / tvl, Winsorizes each scope at its P5/P95 and clamps to [0.05, 5.00]. A category's P25/P50/P75 are then shrunk toward the global market via empirical Bayes with k = 3: <code>M_eff = (n / (n + 3)) · M_cat + (3 / (n + 3)) · M_global</code>.</p>
+      <p>Three bounded fundamentals are derived purely from fields, never from protocol names: <code>f_mom = 1 + 0.15 · tanh(change_7d / 35)</code> in [0.85, 1.15]; <code>f_age = clamp(0.85 + 0.12 · log(1 + age_days / 90), 0.85, 1.15)</code> with age_days defaulting to 180 when unlisted; and <code>f_chain = 1 + min(0.15, 0.04 · log(chains))</code> in [1.00, 1.15]. The implied range is then <code>tvl × M_eff(P) × f_total</code> for P in P25 / P50 / P75, floored at $1 and ordered low ≤ mid ≤ high.</p>
+      <p class="foot-warning">A protocol with no market cap is described as “DefiLlama records no token” — a data statement about what the snapshot lists, never a proof that no token exists. This terminal is research tooling, not investment advice.</p>
+    </footer>
+  </div>
+
+  <div class="scrim" id="scrim" hidden></div>
+
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Protocol detail">
+    <div class="drawer-head">
+      <div class="drawer-head-text">
+        <div class="drawer-kicker" id="drawerKicker">—</div>
+        <h2 id="drawerTitle">—</h2>
+      </div>
+      <button id="drawerClose" class="btn" type="button">Close</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="modal" id="auditModal" hidden role="dialog" aria-modal="true" aria-label="Exclusion audit">
+    <div class="modal-head">
+      <h2>Exclusion audit</h2>
+      <button id="auditClose" class="btn" type="button">Close</button>
+    </div>
+    <div class="modal-body" id="auditBody"></div>
+  </div>
+
+  <script src="../data.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

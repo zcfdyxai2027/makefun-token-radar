@@ -1,0 +1,99 @@
+TOKEN RADAR 01 — RUN LOG
+========================
+
+Environment
+-----------
+Node v26.9.0 (native TypeScript, zero npm dependencies)
+Repo: /tmp/makefun-token-radar-v2
+Input (read-only, never copied into the repo):
+  /tmp/makefun-token-radar-kit/token-radar-01-kit/input/snapshot.json
+
+Snapshot facts used by the model
+--------------------------------
+protocols_total            758
+watchlist slugs             40 (all present in protocols, all retained unconditionally)
+traded comparables         128 (mcap_usd > 0 and tvl_usd > 0)
+
+Exclusion funnel (strict, applied to every non-watchlist protocol)
+------------------------------------------------------------------
+TOKEN_LIVE          416  gecko_id != null || symbol != null || mcap_usd > 0
+EXCLUDED_CATEGORY   131  category in {CEX, Bridge, Canonical Bridge, Liquid Staking,
+                         Liquid Restaking, Restaked BTC, Chain, Payments}
+VERSION_OR_WRAPPER   16  exchange-named product (Binance/Coinbase/Bybit/Kraken/
+                         Bitget/OKX/Bitfinex/Gemini prefix), a standalone
+                         wrapped/staked/staking word, or a version suffix
+BELOW_CUTOFF         35  valid un-tokenized protocols outside the top 120
+total excluded      598  = 758 - 160
+
+Double run (identical commands, fresh output dirs)
+--------------------------------------------------
+  MAKEFUN_OUTPUT_DIR=/tmp/tr-v2-run1 node main.ts \
+    --input /tmp/makefun-token-radar-kit/token-radar-01-kit/input/snapshot.json
+  MAKEFUN_OUTPUT_DIR=/tmp/tr-v2-run2 node main.ts \
+    --input /tmp/makefun-token-radar-kit/token-radar-01-kit/input/snapshot.json
+
+  run1 exit code: 0     stdout: rows=160 watchlist=40 early=120 excluded=598 dossier_bytes=978589
+  run2 exit code: 0     stdout: rows=160 watchlist=40 early=120 excluded=598 dossier_bytes=978589
+
+SHA-256, run1 vs run2 (100% identical)
+--------------------------------------
+board.json   7f16c4ca66dab841a5e366b8d3bf1abfa8ca4f0456de53846d8b2d0e5048f280
+data.js      71de9799b52a6a9e73bcccac266dbb28bc7480e32741eb35a2211784873ba28b
+dossier.json 2064294f2258074df03a8f80e52b168abcca92932d86e53bfa5f9744c80b698b
+dashboard/   diff -r: identical
+screenshots/ diff -r: identical
+
+Dossier
+-------
+dossier.json size      978,589 bytes = 0.93 MiB  (< 1.5 MiB, < 4 MiB DOSSIER_MAX_BYTES)
+dossier text bytes      45,924 of 65,536 cap
+truncation              none (no "[Cut at" marker, no "not shown" marker)
+images                  4 (PNG, cover 0 = 1-board.png)
+
+Dashboard three-file suite
+--------------------------
+dashboard/index.html    7,715 bytes
+dashboard/app.css      17,262 bytes
+dashboard/app.js       20,678 bytes
+total                  45,655 bytes = 44.6 KB  (within 44 KB - 58 KB, < 65,536)
+
+Screenshots (1280x900, prefers-reduced-motion: reduce, Chrome headless via CDP)
+-------------------------------------------------------------------------------
+screenshots/1-board.png       152,787 bytes
+screenshots/2-detail.png      184,267 bytes
+screenshots/3-filtered.png    156,985 bytes
+screenshots/4-farm-plan.png   203,517 bytes
+all four inside 150-240 KB and under the 512 KiB per-image cap
+
+Self-checks in main.ts (soft, warn-only — they never throw or exit 1)
+----------------------------------------------------------------------
+main.ts runs softCheck() after computing the radar: on a mismatch it writes a
+[warn] line to stderr and keeps going. No dev-snapshot number (watchlist=40,
+rows=160, excluded=598) is asserted; the model recomputes from whatever sealed
+snapshot it is handed. Checks kept, all as warnings only:
+- rows = watchlist rows + early-discovery rows
+- excluded = protocols - rows, and audit buckets sum to excluded
+- rank strictly 1..N; implied_value_usd non-increasing down the table
+- every row: 5 farm steps, each 75-260 chars with Cost: and Time:
+- every row: low <= mid <= high, 1-4 peers
+
+Robustness test (mutated sealed snapshot)
+-----------------------------------------
+A mutated snapshot (watchlist cut to 25, 80 protocols removed) also runs clean:
+rows=145 (25 watchlist + 120 early), excluded=533, exit 0, all three outputs
+written. No throw, no hard number rejected it.
+
+Top 10 leaderboard (mid implied value)
+--------------------------------------
+1  steakhouse-financial        Watchlist        S  implied $2,930,009,383
+2  sentora-curator             Early Discovery  S  implied $2,803,965,977
+3  gauntlet                    Watchlist        S  implied $1,750,409,204
+4  polymarket-international    Early Discovery  S  implied $516,947,466
+5  nonce-capital               Watchlist        S  implied $411,511,949
+6  rockawayx                   Watchlist        S  implied $286,584,890
+7  veda                        Watchlist        S  implied $271,362,526
+8  hyperithm                   Watchlist        S  implied $232,779,684
+9  usdd                        Watchlist        S  implied $228,272,038
+10 k3-capital                  Watchlist        S  implied $213,176,292
+
+Total implied launch value: $13,049,145,827

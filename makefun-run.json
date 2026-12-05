@@ -1,0 +1,27 @@
+{
+  "entrypoint": "main.ts",
+  "competition": "token-radar-01",
+  "slug": "token-radar-01",
+  "repository": "https://github.com/zcfdyxai2027/makefun-token-radar",
+  "schema": "makefun/run/v1",
+  "runtime": "node",
+  "commands": {
+    "run": "MAKEFUN_OUTPUT_DIR=/output node main.ts --input /input",
+    "run_file_input": "node main.ts --input /input/snapshot.json --output /output"
+  },
+  "outputs": [
+    "board.json",
+    "data.js",
+    "dashboard",
+    "screenshots",
+    "dossier.json"
+  ],
+  "artifacts": {
+    "entrypoint": "main.ts",
+    "board": "board.json",
+    "data": "data.js",
+    "dashboard": "dashboard/",
+    "screenshots": "screenshots/",
+    "dossier": "dossier.json"
+  }
+}
